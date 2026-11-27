@@ -25,5 +25,8 @@ body { @apply bg-ink text-white font-sans antialiased overflow-hidden; }
   #print-area { display: block; }
   #print-area img { display: block; width: 100%; height: auto; break-after: page; }
   #print-area img:last-child { break-after: auto; }
+  #print-area .sheet-2up { display: flex; break-after: page; }
+  #print-area .sheet-2up:last-child { break-after: auto; }
+  #print-area .sheet-2up img { width: 50%; break-after: auto; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

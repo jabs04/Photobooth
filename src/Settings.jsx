@@ -36,6 +36,8 @@ const PROP_ROWS = [
   ['whitebalance', 'White balance'],
 ]
 
+const KIOSK_CMD = '"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" --kiosk-printing http://localhost:5173'
+
 const Section = ({ title, children }) => (
   <section className="flex min-w-0 flex-col gap-3 rounded-xl bg-ink/60 p-4">
     <h3 className="text-sm font-extrabold uppercase tracking-wide text-bulb">{title}</h3>
@@ -77,7 +79,7 @@ const Color = ({ value, onChange }) => (
   <input type="color" className="h-8 w-12 bg-transparent" value={value} onChange={(e) => onChange(e.target.value)} />
 )
 
-export default function Settings({ settings: s, setSettings, caps, current, onDetect, onClose }) {
+export default function Settings({ settings: s, setSettings, caps, current, onDetect, onTestPrint, onClose }) {
   const [folder, setFolder] = useState(null)
   useEffect(() => {
     folderStatus().then(setFolder)
@@ -270,10 +272,30 @@ export default function Settings({ settings: s, setSettings, caps, current, onDe
                 <Num value={s.printDelay} min={0} max={60} onChange={(v) => up({ printDelay: v })} />
               </Row>
               <Row label="Copies"><Num value={s.copies} min={1} max={10} onChange={(v) => up({ copies: v })} /></Row>
-              <p className="text-xs text-white/50">
-                Browsers can't pick a printer or hide the print dialog. For instant printing, set the booth printer as the system default and start Chrome or Edge with{' '}
-                <code>--kiosk-printing</code>.
-              </p>
+              <Row label="Photostrips: 2 per 4×6 sheet" hint="Two strips side by side, cut the sheet in half">
+                <Toggle checked={s.stripTwoUp} onChange={(v) => up({ stripTwoUp: v })} />
+              </Row>
+              <details className="rounded-lg bg-ink/70 p-3 text-xs text-white/70" open>
+                <summary className="cursor-pointer text-sm font-semibold text-white">Printer setup (do this once)</summary>
+                <p className="mt-2">The browser can't read or change printer properties, so set them once in Windows and they apply to every print:</p>
+                <ul className="mt-2 list-disc space-y-1 pl-4">
+                  <li>Document size: <b>10 × 15 cm (4 × 6 in)</b></li>
+                  <li>Orientation: <b>Landscape</b> for single and 2×2. Strips switch to portrait themselves.</li>
+                  <li><b>Borderless</b>: on</li>
+                  <li>Paper type: your photo paper. Quality: High.</li>
+                  <li>Copies: <b>1</b>. Use the Copies setting above instead.</li>
+                </ul>
+                <p className="mt-2">
+                  Windows <b>Settings &gt; Bluetooth &amp; devices &gt; Printers &amp; scanners &gt; your printer &gt; Printing preferences</b>. Change them there and click OK. Changes made
+                  inside the print dialog only last for that one print.
+                </p>
+                <p className="mt-2">To skip the print dialog, close every Chrome window and start Chrome with <code>--kiosk-printing</code>. It prints to the default printer:</p>
+                <code className="mt-1 block break-all rounded bg-ink p-2">{KIOSK_CMD}</code>
+                <div className="mt-2 flex gap-2">
+                  <button type="button" className="chip" onClick={() => navigator.clipboard?.writeText(KIOSK_CMD)}>Copy command</button>
+                  <button type="button" className="chip" onClick={onTestPrint}>Print test page</button>
+                </div>
+              </details>
             </Section>
           </div>
           <div className="flex min-w-0 flex-col gap-5">

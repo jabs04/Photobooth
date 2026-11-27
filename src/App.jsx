@@ -248,6 +248,33 @@ export default function App() {
     setPhase('review')
   }
   const queueOnly = (src, size, copies) => setQueue((q) => [...q, { id: crypto.randomUUID(), src, size, copies }])
+  // Prints a frame that touches all four edges, to check the printer's size and borderless settings.
+  const testPrint = () => {
+    const c = document.createElement('canvas')
+    c.width = 1800
+    c.height = 1200
+    const x = c.getContext('2d')
+    x.fillStyle = '#fff'
+    x.fillRect(0, 0, 1800, 1200)
+    x.strokeStyle = '#e63946'
+    x.lineWidth = 24
+    x.strokeRect(12, 12, 1776, 1176)
+    x.strokeStyle = '#999'
+    x.lineWidth = 3
+    x.beginPath()
+    x.moveTo(0, 0)
+    x.lineTo(1800, 1200)
+    x.moveTo(1800, 0)
+    x.lineTo(0, 1200)
+    x.stroke()
+    x.fillStyle = '#111'
+    x.textAlign = 'center'
+    x.font = '700 90px system-ui, sans-serif'
+    x.fillText('Test print 6 × 4 in', 900, 560)
+    x.font = '400 54px system-ui, sans-serif'
+    x.fillText('The red frame should touch all four edges', 900, 660)
+    queueOnly(c.toDataURL('image/png'), '6in 4in', 1)
+  }
   const deleteSlot = (i) => setFrames((fr) => fr.map((x, j) => (j === i ? null : x)))
   const enqueuePrint = (src, size, copies) => {
     setQueue((q) => [...q, { id: crypto.randomUUID(), src, size, copies }])
@@ -429,18 +456,30 @@ export default function App() {
 
       {showGallery && <Gallery onClose={() => setShowGallery(false)} onPrint={queueOnly} copies={settings.copies} />}
 
-      {showSettings && <Settings settings={settings} setSettings={setSettings} caps={caps} current={cur} onDetect={detectNow} onClose={() => setShowSettings(false)} />}
+      {showSettings && <Settings settings={settings} setSettings={setSettings} caps={caps} current={cur} onDetect={detectNow} onTestPrint={testPrint} onClose={() => setShowSettings(false)} />}
 
-      {job && (
-        <>
-          <style>{`@page { size: ${job.size}; margin: 0 }`}</style>
-          <div id="print-area">
-            {Array.from({ length: job.copies }, (_, i) => (
-              <img key={i} src={job.src} alt="" />
-            ))}
-          </div>
-        </>
-      )}
+      {job &&
+        (() => {
+          // 2x6 strips print two to a 4x6 sheet (cut in half) when enabled
+          const two = job.size === '2in 6in' && settings.stripTwoUp
+          return (
+            <>
+              <style>{`@page { size: ${two ? '4in 6in' : job.size}; margin: 0 }`}</style>
+              <div id="print-area">
+                {Array.from({ length: job.copies }, (_, i) =>
+                  two ? (
+                    <div key={i} className="sheet-2up">
+                      <img src={job.src} alt="" />
+                      <img src={job.src} alt="" />
+                    </div>
+                  ) : (
+                    <img key={i} src={job.src} alt="" />
+                  ),
+                )}
+              </div>
+            </>
+          )
+        })()}
 
       {showTpl && (
         <Templates templates={templates} setTemplates={setTemplates} selected={tpl} onSelect={setTpl} onClose={() => setShowTpl(false)} />

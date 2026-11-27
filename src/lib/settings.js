@@ -47,6 +47,7 @@ export const DEFAULTS = {
   autoPrint: false,
   printDelay: 10,
   copies: 1,
+  stripTwoUp: true, // print two 2x6 strips side by side on one 4x6 sheet
 }
 
 export function useSettings() {
