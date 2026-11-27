@@ -1,0 +1,13 @@
+Alright thanks now we have an issue with the camera 
+the camera dont triggers the camera flash also i think it not capturing the camera settings  like ISO setting of the camera 
+
+2nd issue is the camera dropdown background color must be dark or same as the background of our photobooth and the text is white
+
+3rd issue The settings UI UX its too long for the settings make it wider and has like 3 column like that
+
+4th issue Some settings is not working like Background color  or buttons color settings 
+5th Issue in gallery if the photo is trips type its overlapping
+
+Add Camera settings if possible
+Add Iso camera Settings auto detect and settings if possible
+Add Camera Flash Settings if possible

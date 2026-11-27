@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* dark dropdowns: the list matches the booth, text stays white */
+select { color-scheme: dark; max-width: 100%; }
+option { background-color: rgb(var(--ink)); color: #fff; }
+
+/* theme colors as R G B triplets; overridden at runtime from Settings */
+:root { --ink: 13 13 16; --panel: 26 26 32; --bulb: 255 210 63; --curtain: 230 57 70; --on-bulb: 17 17 17; }
+
+html, body, #root { height: 100%; }
+body { @apply bg-ink text-white font-sans antialiased overflow-hidden; }
+:focus-visible { outline: 3px solid rgb(var(--bulb)); outline-offset: 2px; }
+.btn { @apply rounded-xl px-4 py-2 font-semibold bg-panel text-white/90 transition hover:bg-white/10; }
+.btn-on { @apply bg-bulb text-onbulb hover:bg-bulb; }
+.chip { @apply rounded-full px-3 py-1 text-sm bg-panel text-white/80 hover:bg-white/10; }
+.chip-on { @apply bg-bulb text-onbulb hover:bg-bulb; }
+
+#print-area { display: none; }
+@media print {
+  html, body, #root { height: auto !important; overflow: visible !important; background: #fff; }
+  #root > div > :not(#print-area) { display: none !important; }
+  #root > div { display: block; padding: 0; }
+  #print-area { display: block; }
+  #print-area img { display: block; width: 100%; height: auto; break-after: page; }
+  #print-area img:last-child { break-after: auto; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
